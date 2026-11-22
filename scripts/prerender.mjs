@@ -114,6 +114,7 @@ const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www
 await writeFile(path.join(output,"sitemap.xml"),sitemap,"utf8");
 if(publisherId)await writeFile(path.join(output,"ads.txt"),"google.com, "+publisherId.replace(/^ca-/,"")+", DIRECT, f08c47fec0942fa0\n","utf8");
 const robots=publish?["User-agent: *","Allow: /","Sitemap: "+origin+"/sitemap.xml",""]:["User-agent: *","Disallow: /","Sitemap: "+origin+"/sitemap.xml",""];
+if(publisherId&&!publish)robots.splice(robots.indexOf("Disallow: /"),0,"Allow: /ads.txt");
 if(publisherId&&!publish)robots.unshift("User-agent: Mediapartners-Google","User-agent: Google-Display-Ads-Bot","Allow: /","");
 await writeFile(path.join(output,"robots.txt"),robots.join("\n"),"utf8");
 await writeFile(path.join(output,"build-manifest.json"),JSON.stringify({origin,commitSha,indexingEnabled:publish,editorialApproved:approved,adsenseConfigured:Boolean(publisherId),adsEnabled:adActivationRequested,routes:[...unique]},null,2)+"\n","utf8");
