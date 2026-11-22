@@ -79,10 +79,10 @@ jobs:
         if: steps.credentials.outputs.ready == 'true'
         env:
           V2_BUILD_SHA: ${{ github.sha }}
-          V2_SITE_ORIGIN: ${{ vars.V2_SITE_ORIGIN }}
+          V2_SITE_ORIGIN: ${{ vars.V2_SITE_ORIGIN || 'https://phantombladeplayerguide.com' }}
           V2_EDITORIAL_APPROVED: ${{ vars.V2_EDITORIAL_APPROVED }}
           V2_INDEXING_ENABLED: ${{ vars.V2_INDEXING_ENABLED }}
-          V2_ADSENSE_PUBLISHER_ID: ${{ vars.V2_ADSENSE_PUBLISHER_ID }}
+          V2_ADSENSE_PUBLISHER_ID: ${{ vars.V2_ADSENSE_PUBLISHER_ID || 'ca-pub-8915137919932402' }}
           V2_ADSENSE_SITE_APPROVED: ${{ vars.V2_ADSENSE_SITE_APPROVED }}
           V2_ADS_ENABLED: ${{ vars.V2_ADS_ENABLED }}
         run: |
