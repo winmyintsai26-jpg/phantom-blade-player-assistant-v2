@@ -19,13 +19,17 @@ const xmlEscape=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":
 const htmlEscape=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const publish=process.env.V2_INDEXING_ENABLED==="true";
 const approved=process.env.V2_EDITORIAL_APPROVED==="true";
-const publisherId=(process.env.V2_ADSENSE_PUBLISHER_ID||"").trim();
+const productionBuild=process.env.WORKERS_CI_BRANCH==="main" || process.env.CF_PAGES_BRANCH==="main";
+const productionOrigin="https://phantombladeplayerguide.com";
+const configuredOrigin=(process.env.V2_SITE_ORIGIN||(productionBuild?productionOrigin:"")).trim();
+const productionPublisher=productionBuild && configuredOrigin===productionOrigin ? "ca-pub-8915137919932402" : "";
+const publisherId=(process.env.V2_ADSENSE_PUBLISHER_ID||productionPublisher).trim();
 const adActivationRequested=process.env.V2_ADS_ENABLED==="true";
 const adsenseApproved=process.env.V2_ADSENSE_SITE_APPROVED==="true";
 if(publisherId&&!/^ca-pub-\d{16}$/.test(publisherId))throw new Error("Invalid V2_ADSENSE_PUBLISHER_ID; expected ca-pub- and 16 digits.");
 if(adActivationRequested&&(!adsenseApproved||!approved||!publish||!publisherId))throw new Error("Ads need an approved site, publisher ID, editorial acceptance and indexing enabled.");
 if(publish&&!approved)throw new Error("Indexing requires V2_EDITORIAL_APPROVED=true after editorial acceptance.");
-const configuredOrigin=(process.env.V2_SITE_ORIGIN||"").trim();
+
 // Canonical is the owned primary domain even on noindex previews; publish gates require explicit configuration.
 const origin=(configuredOrigin||"https://phantombladeplayerguide.com").replace(/\/$/,"");
 if((publish||publisherId||adActivationRequested)&&!configuredOrigin)throw new Error("Set V2_SITE_ORIGIN explicitly before indexing or AdSense configuration.");
@@ -110,6 +114,7 @@ const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www
 await writeFile(path.join(output,"sitemap.xml"),sitemap,"utf8");
 if(publisherId)await writeFile(path.join(output,"ads.txt"),"google.com, "+publisherId.replace(/^ca-/,"")+", DIRECT, f08c47fec0942fa0\n","utf8");
 const robots=publish?["User-agent: *","Allow: /","Sitemap: "+origin+"/sitemap.xml",""]:["User-agent: *","Disallow: /","Sitemap: "+origin+"/sitemap.xml",""];
+if(publisherId&&!publish)robots.unshift("User-agent: Mediapartners-Google","User-agent: Google-Display-Ads-Bot","Allow: /","");
 await writeFile(path.join(output,"robots.txt"),robots.join("\n"),"utf8");
 await writeFile(path.join(output,"build-manifest.json"),JSON.stringify({origin,commitSha,indexingEnabled:publish,editorialApproved:approved,adsenseConfigured:Boolean(publisherId),adsEnabled:adActivationRequested,routes:[...unique]},null,2)+"\n","utf8");
 console.log("Pre-rendered "+pages.length+" routes. Indexing: "+(publish?"ON (editorial approval)":"OFF (preview)")+".");
